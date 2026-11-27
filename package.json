@@ -1,8 +1,26 @@
 {
   "name": "airwave",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "A free music player with a real, playable catalog — streams full-length tracks from Audius. No account, no subscription, no API key.",
+  "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ogjulius/airwave.git"
+  },
+  "homepage": "https://github.com/ogjulius/airwave#readme",
+  "bugs": {
+    "url": "https://github.com/ogjulius/airwave/issues"
+  },
+  "keywords": [
+    "music",
+    "player",
+    "audius",
+    "streaming",
+    "react",
+    "vite",
+    "free"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
