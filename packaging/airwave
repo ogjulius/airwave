@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Airwave launcher.
+#   airwave             open the app window (dedicated Firefox profile)
+#   airwave --browser   open in your default browser instead
+#   airwave --status    is the server up, and where
+#   airwave --url       print the URL (for scripts)
+#   airwave --stop      stop the background server
+#   airwave --update    rebuild from the source tree and republish
+set -euo pipefail
+
+APP_DIR="$HOME/.local/share/airwave"
+PROFILE="$APP_DIR/profile"
+SRC_DIR="${AIRWAVE_SRC:-$HOME/airwave}"
+PORT="${AIRWAVE_PORT:-7577}"
+URL="http://127.0.0.1:$PORT/"
+
+die() { printf 'airwave: %s\n' "$1" >&2; exit 1; }
+
+start_server() {
+  if ! systemctl --user is-active --quiet airwave.service; then
+    systemctl --user start airwave.service || die "could not start airwave.service"
+  fi
+  # Wait for the socket rather than sleeping blind.
+  for _ in $(seq 1 50); do
+    if curl -sf -o /dev/null --max-time 1 "$URL"; then return 0; fi
+    sleep 0.1
+  done
+  die "server did not come up on $URL — check: journalctl --user -u airwave -n 30"
+}
+
+case "${1:-}" in
+  --url)
+    echo "$URL"
+    exit 0
+    ;;
+  --status)
+    systemctl --user --no-pager --lines=0 status airwave.service || true
+    printf '\nurl:  %s\n' "$URL"
+    printf 'http: %s\n' "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "$URL" || echo unreachable)"
+    exit 0
+    ;;
+  --stop)
+    systemctl --user stop airwave.service
+    echo "airwave: server stopped (it starts again on next launch)"
+    exit 0
+    ;;
+  --update)
+    [ -d "$SRC_DIR" ] || die "source tree not found at $SRC_DIR (set AIRWAVE_SRC)"
+    ( cd "$SRC_DIR" && npm run build )
+    rm -rf "$APP_DIR/web"
+    cp -r "$SRC_DIR/dist" "$APP_DIR/web"
+    systemctl --user restart airwave.service
+    echo "airwave: republished from $SRC_DIR"
+    exit 0
+    ;;
+  --browser)
+    start_server
+    exec xdg-open "$URL"
+    ;;
+  -h|--help)
+    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  '')
+    ;;
+  *)
+    die "unknown option: $1 (try --help)"
+    ;;
+esac
+
+start_server
+
+command -v firefox >/dev/null || exec xdg-open "$URL"
+
+# A separate instance on its own profile: the app keeps its own library,
+# window and history, and closing it never touches your normal browsing.
+exec firefox \
+  --no-remote \
+  --name airwave \
+  --class airwave \
+  --profile "$PROFILE" \
+  --new-window "$URL" \
+  >/dev/null 2>&1

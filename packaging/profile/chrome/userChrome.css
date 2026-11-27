@@ -1,0 +1,30 @@
+/* Airwave app window: hide browser chrome so the app owns the whole surface.
+   Keyboard still works — Ctrl+R reloads, Ctrl+Shift+I opens devtools, and
+   `airwave --browser` opens the same app in a normal browser window if you
+   ever need the URL bar. */
+
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#navigator-toolbox-background {
+  visibility: collapse !important;
+}
+
+#navigator-toolbox {
+  border: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* The app paints its own near-black/paper background; avoid a white flash. */
+#browser,
+#appcontent,
+browser[type='content'] {
+  background-color: #121110 !important;
+}
+
+/* No find-bar shadow artifacts over a dark surface. */
+.browserContainer > findbar {
+  border-top: 1px solid #2a2724 !important;
+}

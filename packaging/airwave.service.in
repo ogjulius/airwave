@@ -1,0 +1,23 @@
+[Unit]
+Description=Airwave — local music app (static server)
+Documentation=file://@HOME@/.local/share/airwave/README.txt
+After=network.target
+
+[Service]
+Type=simple
+Environment=AIRWAVE_ROOT=@HOME@/.local/share/airwave/web
+Environment=AIRWAVE_PORT=@PORT@
+Environment=AIRWAVE_HOST=127.0.0.1
+ExecStart=/usr/bin/env node @HOME@/.local/share/airwave/serve.mjs
+Restart=on-failure
+RestartSec=2
+# Static files on loopback: it needs nothing else.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=@HOME@/.local/share/airwave
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

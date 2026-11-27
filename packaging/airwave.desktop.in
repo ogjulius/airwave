@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Airwave
+GenericName=Music Player
+Comment=Free music from open, artist-licensed catalogs — no account, no subscription
+Exec=@HOME@/.local/bin/airwave
+TryExec=@HOME@/.local/bin/airwave
+Icon=airwave
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;audio;player;streaming;audius;radio;
+StartupNotify=true
+StartupWMClass=airwave
+SingleMainWindow=true
+Actions=Browser;Status;
+
+[Desktop Action Browser]
+Name=Open in default browser
+Exec=@HOME@/.local/bin/airwave --browser
+
+[Desktop Action Status]
+Name=Stop background server
+Exec=@HOME@/.local/bin/airwave --stop
