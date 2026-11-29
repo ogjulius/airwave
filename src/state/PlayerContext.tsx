@@ -97,19 +97,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   /* ------------------------------ audio element ----------------------------- */
 
-  if (!audioRef.current && typeof window !== 'undefined') {
-    const a = new Audio();
-    a.preload = 'auto';
-    a.crossOrigin = 'anonymous';
-    audioRef.current = a;
-    if (import.meta.env.DEV) {
-      (window as unknown as { __airwaveAudio?: HTMLAudioElement }).__airwaveAudio = a;
+  /**
+   * The <audio> element is built on first use, not during render: constructing
+   * it in the render body is a side effect, so a render React throws away
+   * (StrictMode, concurrent retries) would leak an orphaned element and, with
+   * it, an orphaned Web Audio source node.
+   */
+  const getAudio = useCallback(() => {
+    if (!audioRef.current && typeof window !== 'undefined') {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.crossOrigin = 'anonymous';
+      audioRef.current = a;
+      if (import.meta.env.DEV) {
+        (window as unknown as { __airwaveAudio?: HTMLAudioElement }).__airwaveAudio = a;
+      }
     }
-  }
+    return audioRef.current;
+  }, []);
 
   /** Lazily build the Web Audio graph (needs a user gesture to resume). */
   const ensureGraph = useCallback(() => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (!a) return;
     if (!ctxRef.current) {
       const AC: typeof AudioContext | undefined =
@@ -130,14 +139,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     }
     void ctxRef.current?.resume();
-  }, []);
+  }, [getAudio]);
 
   const getAnalyser = useCallback(() => analyserRef.current, []);
 
   /* --------------------------------- events -------------------------------- */
 
   useEffect(() => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (!a) return;
 
     const onTime = () => setPosition(a.currentTime);
@@ -171,22 +180,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       a.removeEventListener('waiting', onWaiting);
       a.removeEventListener('canplay', onCanPlay);
     };
-  }, []);
+  }, [getAudio]);
 
   useEffect(() => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (a) {
       a.volume = volume;
       a.muted = muted;
     }
-  }, [volume, muted]);
+  }, [getAudio, volume, muted]);
 
   /* ----------------------------- load the track ---------------------------- */
 
   const trackId = current?.id ?? null;
 
   useEffect(() => {
-    const a = audioRef.current;
+    const a = getAudio();
     if (!a) return;
     if (!trackId) {
       a.removeAttribute('src');
@@ -204,7 +213,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setPlaying(false);
       setBuffering(false);
     });
-  }, [trackId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [getAudio, trackId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------- navigation ------------------------------ */
 
