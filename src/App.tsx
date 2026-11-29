@@ -147,11 +147,13 @@ function Effects() {
           break;
         case 'ArrowRight':
           e.preventDefault();
-          e.shiftKey ? next() : nudge(5);
+          if (e.shiftKey) next();
+          else nudge(5);
           break;
         case 'ArrowLeft':
           e.preventDefault();
-          e.shiftKey ? prev() : nudge(-5);
+          if (e.shiftKey) prev();
+          else nudge(-5);
           break;
         case 'ArrowUp':
           e.preventDefault();
